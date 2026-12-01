@@ -169,6 +169,9 @@ CmdStatus I2CMaster::writeFromUart(const uint8_t *cmd){
 CmdStatus I2CMaster::writeThenRead(const uint8_t *report, uint8_t *ret){
     uint nbytes_w = report[3]; // Number of bytes to write
     uint nbytes_r = report[4]; // Number of bytes to read
+    if (nbytes_w > HID_CMD_SIZE - 5 || nbytes_r > HID_RESPONSE_SIZE - 2) {
+        return CmdStatus::NOK;
+    }
     //printf("i2c write addr=%d size=%d => ", report[1], nbytes);
     
     // Whether to send a stop condition after the read (active low, will be false if sending stop condition)
@@ -207,11 +210,11 @@ CmdStatus I2CMaster::writeThenRead(const uint8_t *report, uint8_t *ret){
     
     if (nbRead == PICO_ERROR_GENERIC) {
         // Device address was not acknowledged
-        CmdStatus::NOK;
+        return CmdStatus::NOK;
     }
     if(nbRead != nbytes_r){
         // Number of bytes read was not correct.
-        CmdStatus::NOK;
+        return CmdStatus::NOK;
     }
     return CmdStatus::OK;
 }
