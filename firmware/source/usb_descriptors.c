@@ -136,8 +136,10 @@ uint8_t const desc_hid_report[] =
 // Invoked when received GET HID REPORT DESCRIPTOR
 // Application return pointer to descriptor
 // Descriptor contents must exist long enough for transfer to complete
-uint8_t const *tud_hid_descriptor_report_cb(void) {
-    return desc_hid_report;
+uint8_t const *tud_hid_descriptor_report_cb(uint8_t index)
+{
+  (void)index; // for multiple configurations
+  return desc_hid_report;
 }
 
 //--------------------------------------------------------------------+
@@ -175,7 +177,7 @@ uint8_t const desc_configuration[] =
                 TUD_CDC_DESCRIPTOR(ITF_NUM_CDC, 4, EPNUM_CDC_NOTIF, 8, EPNUM_CDC_OUT, EPNUM_CDC_IN, 64),
 
                 // Interface number, string index, protocol, report descriptor len, EP In & Out address, size & polling interval
-                TUD_HID_INOUT_DESCRIPTOR(ITF_NUM_HID, 5, HID_PROTOCOL_NONE, sizeof(desc_hid_report), EPNUM_HID,
+                TUD_HID_INOUT_DESCRIPTOR(ITF_NUM_HID, 5, HID_ITF_PROTOCOL_NONE, sizeof(desc_hid_report), EPNUM_HID,
                                          0x80 | EPNUM_HID, CFG_TUD_HID_BUFSIZE, /*10*/ 1)
         };
 
