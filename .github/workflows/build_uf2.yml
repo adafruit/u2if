@@ -13,15 +13,6 @@ jobs:
           release: '10-2020-q4'
       - name: Get pico-sdk submodule
         run: git submodule update --init --recursive
-#-- HACK-----------------------------------------------------------
-# needed for older pico-sdk, see here for more info:
-# https://github.com/raspberrypi/pico-sdk/pull/457
-      - name: Patch pico-sdk for crystal startup
-        run: sed -i 's/xosc_hw->startup = startup_delay;/xosc_hw->startup = startup_delay * 64;/' firmware/pico-sdk/src/rp2_common/hardware_xosc/xosc.c
-# also need this include
-      - name: Patch pico-sdk for cstdint include
-        run: sed -i '13i \#include <cstdint>' firmware/pico-sdk/tools/pioasm/pio_disassembler.h
-#-- HACK-----------------------------------------------------------
       - name: Build firmwares
         run: |
           arm-none-eabi-gcc --version

@@ -68,6 +68,12 @@ pico_generate_pio_header(u2if ${CMAKE_CURRENT_LIST_DIR}/interfaces/hub75.pio OUT
 
 target_include_directories(u2if PRIVATE ${CMAKE_CURRENT_LIST_DIR})
 
+# Every image is built against the generic pico board, but some supported boards
+# (Adafruit Feather, ItsyBitsy, QT Py, KB2040, ...) have slow-starting crystals.
+# 64 matches those boards' SDK headers and replaces the old CI sed patch to xosc.c
+# (https://github.com/raspberrypi/pico-sdk/pull/457).
+target_compile_definitions(u2if PRIVATE PICO_XOSC_STARTUP_DELAY_MULTIPLIER=64)
+
 target_link_libraries(u2if PRIVATE pico_stdlib pico_unique_id tinyusb_device tinyusb_board
 hardware_i2c hardware_watchdog hardware_pwm hardware_adc hardware_spi
 hardware_pio hardware_dma pico_sync pico_multicore)

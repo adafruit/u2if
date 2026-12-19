@@ -3,6 +3,8 @@
 
 #include <stdio.h>
 #include <vector>
+#include <cstdint>      // uint8_t, uint32_t
+#include <sys/types.h>  // uint
 
 
 class StreamBuffer {
