@@ -49,6 +49,7 @@ The following features are coded:
 This repository is presented as the sources of a python project ([License](source/LICENSE)).
 But it also contains the following projects:
 
+ * [source/machine](source/machine/): the host-side Python `machine` package (MicroPython-style API) that talks to the firmware; the examples import it ([License](source/LICENSE)). Adafruit Blinka does not use it; Blinka has its own u2if driver.
  * [firmware](firmware/): PICO firmware, binary and C++ source [License](firmware/source/LICENSE).
  * [examples](examples/): Python program examples.
  * [board](board/): Example of a pico headers board for this project  ([License](firmware/source/LICENSE)).
