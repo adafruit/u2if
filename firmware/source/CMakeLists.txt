@@ -3,6 +3,39 @@ cmake_minimum_required(VERSION 3.12)
 # Set PICO_SDK_PATH to parent directory
 get_filename_component(PICO_SDK_PATH "${CMAKE_CURRENT_LIST_DIR}/../pico-sdk" ABSOLUTE)
 
+# Boards by chip. RP2040 boards build with the SDK's default board (pico).
+# Each RP2350 board is listed as BOARD=<Pico SDK board>: the SDK board selects
+# the chip, so adding an RP2350 board starts with one entry here.
+set(U2IF_RP2040_BOARDS PICO FEATHER FEATHER_CAN FEATHER_EPD FEATHER_RFM ITSYBITSY QTPY QT2040_TRINKEY KB2040)
+set(U2IF_RP2350_BOARDS
+        PICO2=pico2
+)
+
+# BOARD must be known before the SDK is imported: it selects PICO_BOARD,
+# which selects the chip. Use a fresh build directory when switching between
+# an RP2040 board and an RP2350 board: the SDK keeps the chip it cached first.
+set(BOARD "PICO" CACHE STRING "BaseName chosen by the user at CMake configure time")
+
+set(U2IF_RP2350_BOARD_NAMES "")
+foreach(entry IN LISTS U2IF_RP2350_BOARDS)
+        string(REPLACE "=" ";" pair "${entry}")
+        list(GET pair 0 board_name)
+        list(GET pair 1 sdk_board)
+        list(APPEND U2IF_RP2350_BOARD_NAMES ${board_name})
+        if (BOARD STREQUAL board_name)
+                set(PICO_BOARD ${sdk_board})
+        endif()
+endforeach()
+set_property(CACHE BOARD PROPERTY STRINGS ${U2IF_RP2040_BOARDS} ${U2IF_RP2350_BOARD_NAMES})
+
+if (BOARD IN_LIST U2IF_RP2040_BOARDS)
+        set(U2IF_CHIP rp2040)
+elseif (BOARD IN_LIST U2IF_RP2350_BOARD_NAMES)
+        set(U2IF_CHIP rp2350)
+else()
+        message(FATAL_ERROR "Unknown BOARD '${BOARD}'. Known boards: ${U2IF_RP2040_BOARDS} ${U2IF_RP2350_BOARD_NAMES}")
+endif()
+
 # initialize the SDK based on PICO_SDK_PATH
 # note: this must happen before project()
 include(pico_sdk_import.cmake)
@@ -12,10 +45,16 @@ project(u2if VERSION "0.6.0")
 # initialize the Pico SDK
 pico_sdk_init()
 
+message(STATUS "Selected board:'${BOARD}' (PICO_BOARD='${PICO_BOARD}', PICO_PLATFORM='${PICO_PLATFORM}')")
 
-set(BOARD "PICO" CACHE STRING "BaseName chosen by the user at CMake configure time")
-set_property(CACHE BOARD PROPERTY STRINGS PICO FEATHER FEATHER_CAN FEATHER_EPD FEATHER_RFM ITSYBITSY QTPY QT2040_TRINKEY KB2040)
-message(STATUS "Selected board:'${BOARD}'")
+# The SDK picks the platform from PICO_BOARD the first time a build directory
+# is configured, then keeps it. Catch a board built for the wrong chip here,
+# before anything compiles.
+if (NOT PICO_PLATFORM MATCHES "^${U2IF_CHIP}")
+        message(FATAL_ERROR "BOARD=${BOARD} is an ${U2IF_CHIP} board, but this build is for '${PICO_PLATFORM}'. "
+                "Use a fresh build directory when switching between RP2040 and RP2350 boards, "
+                "and don't set PICO_BOARD or PICO_PLATFORM yourself.")
+endif()
 
 # might help for feather?
 #add_compile_definitions(PICO_DEFAULT_BOOT_STAGE2_FILE=${CMAKE_CURRENT_SOURCE_DIR}/../pico-sdk/src/rp2_common/boot_stage2/boot2_generic_03h.S)

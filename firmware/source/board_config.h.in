@@ -17,6 +17,7 @@
 #define FEATHER_RFM     7
 #define FEATHER_CAN     8
 #define KB2040          9
+#define PICO2           10
 
 
 #define BOARD ${BOARD}
@@ -228,7 +229,7 @@
 //---------------------------------------------------------
 // Pico (default)
 //---------------------------------------------------------
-#elif BOARD == PICO
+#elif BOARD == PICO || BOARD == PICO2  // the Pico 2 is pin-for-pin the same
   // I2C0
   #define I2C0_ENABLED 1
   #define U2IF_I2C0_SDA 4
