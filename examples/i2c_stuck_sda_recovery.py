@@ -19,11 +19,12 @@ Use pins nothing else drives (on a PicoMate, GP6 and GP7 are the encoder).
 
 Steps:
   1. Scan I2C0 with the internal pull-ups.
-  2. Hold SDA low and write one byte. The write must fail within --timeout seconds.
-  3. Check the board still answers and SDA is released (or still held, with --hold-sda).
-  4. Repeat steps 2 and 3, to show recovery works more than once.
-  5. With --hold-scl, hold SCL low and check the write fails the same way.
-  6. Scan again and compare with step 1.
+  2. Hold SDA low and try each transfer: a one-byte write, a one-byte read and
+     a streamed write (sent over the CDC port). Each must fail within --timeout
+     seconds, and the board must still answer.
+  3. After each one, check SDA is released (or still held, with --hold-sda).
+  4. With --hold-scl, hold SCL low and try the same transfers.
+  5. Scan again and compare with step 1.
 
 Run from the repo root:
     PYTHONPATH=source python examples/i2c_stuck_sda_recovery.py
@@ -59,6 +60,10 @@ BOARDS = {
 
 ADDRESS = 0x50  # any address works: with the bus stuck, nothing can answer
 BUS_CLEAR_CLOCKS = 9  # the firmware's recovery gives up after this many
+# Over 192 bytes, writes are streamed over the CDC port. Keep the stream inside the
+# firmware's 2432-byte CDC buffer: after a failed stream the firmware stops reading
+# the port, and a larger write leaves the host blocked on it (a separate issue).
+STREAM_BYTES = 1000
 
 
 def call_with_timeout(fn, timeout):
@@ -90,16 +95,25 @@ def release(pin):
     pin.init(Pin.IN, Pin.PULL_UP)
 
 
-def stuck_write(i2c, dev, timeout, failures, label):
-    """Write one byte with the bus stuck. It must fail quickly and leave the board answering."""
-    finished, result, seconds = call_with_timeout(lambda: i2c.writeto(ADDRESS, b"\x00"), timeout)
+def transfers(i2c):
+    """(name, transfer) for each I2C path in the firmware."""
+    return (
+        ("one-byte write", lambda: i2c.writeto(ADDRESS, b"\x00")),
+        ("one-byte read", lambda: i2c.readfrom(ADDRESS, 1)),
+        (f"{STREAM_BYTES}-byte streamed write", lambda: i2c.writeto(ADDRESS, bytes(STREAM_BYTES))),
+    )
+
+
+def stuck_transfer(name, transfer, dev, timeout, failures, label):
+    """Run a transfer with the bus stuck. It must fail quickly and leave the board answering."""
+    finished, result, seconds = call_with_timeout(transfer, timeout)
     if not finished:
         hang(timeout)
     if isinstance(result, RuntimeError):
-        print(f"    write failed after {seconds * 1000:.0f} ms, as it should: {result}")
+        print(f"    {name} failed after {seconds * 1000:.0f} ms, as it should: {result}")
     else:
-        failures.append(f"{label}: the write succeeded with the bus stuck")
-        print(f"    write returned {result!r} after {seconds * 1000:.0f} ms; it should have failed")
+        failures.append(f"{label}: the {name} succeeded with the bus stuck")
+        print(f"    {name} returned {result!r} after {seconds * 1000:.0f} ms; it should have failed")
 
     finished, version, seconds = call_with_timeout(dev._get_firmware_version, timeout)
     if not finished:
@@ -151,9 +165,10 @@ def main():
     before = i2c.scan()
     print(f"\nDevices before: {[hex(a) for a in before] or 'none'}")
 
-    for attempt in (1, 2):
-        who = f"GP{sda_holder.id} (jumper)" if sda_holder else "SDA's own GPIO"
-        print(f"\n--- Attempt {attempt}: write to {ADDRESS:#04x} with SDA held low by {who}")
+    who = f"GP{sda_holder.id} (jumper)" if sda_holder else "SDA's own GPIO"
+    for name, transfer in transfers(i2c):
+        label = f"SDA held, {name}"
+        print(f"\n--- {name} to {ADDRESS:#04x} with SDA held low by {who}")
         if sda_holder:
             sda_holder.init(Pin.OUT, value=Pin.LOW)
         else:
@@ -164,15 +179,15 @@ def main():
         if scl_holder:
             scl_holder.irq(lambda gpio, event: edges.append(event), Pin.IRQ_RISING | Pin.IRQ_FALLING)
 
-        stuck_write(i2c, dev, args.timeout, failures, f"attempt {attempt}")
+        stuck_transfer(name, transfer, dev, args.timeout, failures, label)
 
         if scl_holder:
             Pin.process_irq()
             scl_holder.irq(None)
             rising = sum(1 for e in edges if e & const.EVENT_RISING)
-            print(f"    SCL clocked {rising} times during the write and recovery")
+            print(f"    SCL clocked {rising} times during the transfer and recovery")
             if sda_holder and rising < BUS_CLEAR_CLOCKS:
-                failures.append(f"attempt {attempt}: the bus clear sent {rising} clocks, expected at least {BUS_CLEAR_CLOCKS}")
+                failures.append(f"{label}: the bus clear sent {rising} clocks, expected at least {BUS_CLEAR_CLOCKS}")
 
         if sda_holder:
             print(f"    SDA reads {sda.value()} while the jumper still holds it (no recovery can free it)")
@@ -181,18 +196,20 @@ def main():
         released = sda.value()
         print(f"    SDA reads {released} once the hold is gone")
         if released != 1:
-            failures.append(f"attempt {attempt}: SDA still low after the hold was released")
+            failures.append(f"{label}: SDA still low after the hold was released")
 
     if scl_holder:
-        print(f"\n--- Write to {ADDRESS:#04x} with SCL held low by GP{scl_holder.id} (jumper)")
-        scl_holder.init(Pin.OUT, value=Pin.LOW)
-        print(f"    SCL reads {scl.value()} while held low")
-        stuck_write(i2c, dev, args.timeout, failures, "SCL held")
-        release(scl_holder)
-        time.sleep(0.01)
-        print(f"    SCL reads {scl.value()} once the hold is gone")
-        if scl.value() != 1:
-            failures.append("SCL still low after the hold was released")
+        for name, transfer in transfers(i2c):
+            label = f"SCL held, {name}"
+            print(f"\n--- {name} to {ADDRESS:#04x} with SCL held low by GP{scl_holder.id} (jumper)")
+            scl_holder.init(Pin.OUT, value=Pin.LOW)
+            print(f"    SCL reads {scl.value()} while held low")
+            stuck_transfer(name, transfer, dev, args.timeout, failures, label)
+            release(scl_holder)
+            time.sleep(0.01)
+            print(f"    SCL reads {scl.value()} once the hold is gone")
+            if scl.value() != 1:
+                failures.append(f"{label}: SCL still low after the hold was released")
 
     after = i2c.scan()
     print(f"\nDevices after:  {[hex(a) for a in after] or 'none'}")
@@ -205,7 +222,7 @@ def main():
         for failure in failures:
             print(f"FAIL  {failure}")
         sys.exit(1)
-    print("PASS  every stuck-bus write failed without hanging, and I2C0 works again")
+    print("PASS  every stuck-bus transfer failed without hanging, and I2C0 works again")
 
 
 if __name__ == "__main__":
