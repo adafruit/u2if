@@ -34,6 +34,7 @@
 // Feather
 //---------------------------------------------------------
 #if BOARD == FEATHER
+  #define ACTIVITY_LED_PIN 13       // LED
   // I2C0
   #define I2C0_ENABLED 1
   #define U2IF_I2C0_SDA 4
@@ -61,6 +62,7 @@
 // QT Py
 //---------------------------------------------------------
 #elif BOARD == QTPY
+  #define ACTIVITY_LED_PIN -1       // no plain LED, so no activity light
   // I2C0
   #define I2C0_ENABLED 1
   #define U2IF_I2C0_SDA 24
@@ -87,6 +89,7 @@
 // Itsy Bitsy
 //---------------------------------------------------------
 #elif BOARD == ITSYBITSY
+  #define ACTIVITY_LED_PIN 11       // LED (D13)
   // // I2C0: not routed
   // #define U2IF_I2C0_SDA 4
   // #define U2IF_I2C0_SCL 5
@@ -113,6 +116,7 @@
 // QT2040 Trinkey
 //---------------------------------------------------------
 #elif BOARD == QT2040_TRINKEY
+  #define ACTIVITY_LED_PIN -1       // no plain LED, so no activity light
   // I2C0
   #define I2C0_ENABLED 1
   #define U2IF_I2C0_SDA 16
@@ -140,6 +144,7 @@
 // Feather ThinkInk
 //---------------------------------------------------------
 #elif BOARD == FEATHER_EPD
+  #define ACTIVITY_LED_PIN 13       // LED
   // I2C0
   #define I2C0_ENABLED 1
   #define U2IF_I2C0_SDA 4
@@ -167,6 +172,7 @@
 // Feather RFM
 //---------------------------------------------------------
 #elif BOARD == FEATHER_RFM
+  #define ACTIVITY_LED_PIN 13       // LED
   // I2C0
   #define I2C0_ENABLED 1
   #define U2IF_I2C0_SDA 4
@@ -189,6 +195,7 @@
 // Feather CAN
 //---------------------------------------------------------
 #elif BOARD == FEATHER_CAN
+  #define ACTIVITY_LED_PIN 13       // LED
   // I2C0
   #define I2C0_ENABLED 1
   #define U2IF_I2C0_SDA 4
@@ -211,6 +218,7 @@
 // KB2040
 //---------------------------------------------------------
 #elif BOARD == KB2040
+  #define ACTIVITY_LED_PIN -1       // no plain LED, so no activity light
   // I2C0
   #define I2C0_ENABLED 1
   #define U2IF_I2C0_SDA 12
@@ -229,6 +237,7 @@
 // Pico (default)
 //---------------------------------------------------------
 #elif BOARD == PICO
+  #define ACTIVITY_LED_PIN 25       // LED
   // I2C0
   #define I2C0_ENABLED 1
   #define U2IF_I2C0_SDA 4
@@ -265,6 +274,12 @@
 
 #else
   #warning "Please define board type"
+#endif
+
+// The activity light blinks on USB activity until the host sets its pin up
+// as GPIO or PWM. -1 means the board has no activity light.
+#ifndef ACTIVITY_LED_PIN
+#define ACTIVITY_LED_PIN -1
 #endif
 
 // Disable not used interfaces and their pins

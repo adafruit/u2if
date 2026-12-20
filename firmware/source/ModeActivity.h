@@ -20,11 +20,13 @@ public:
     static DeviceState getDeviceState();
     static void setBlinking();
     static void setBlinkingInfinite();
+    static void releasePin(uint gpio);
 
 protected:
     static bool ledTask(repeating_timer_t *rt);
     static DeviceState _sDeviceState;
     static repeating_timer_t _sLedTimer;
+    static bool _sLedActive;
     static uint32_t _sBlinkPeriodCount;
 };
 

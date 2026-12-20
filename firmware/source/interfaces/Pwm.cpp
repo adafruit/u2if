@@ -7,6 +7,7 @@
 
 #include "hardware/pwm.h"
 #include "hardware/clocks.h"
+#include "../ModeActivity.h"
 
 Pwm::Pwm() {
     setInterfaceState(InterfaceState::INTIALIZED);
@@ -62,6 +63,7 @@ CmdStatus Pwm::initPwm(uint8_t const *cmd, uint8_t response[64]) {
         return CmdStatus::NOK;
     }
 
+    ModeActivity::releasePin(gpio);
     gpio_set_function(gpio, GPIO_FUNC_PWM);
     slice.setGpioChannel(channel, gpio);
     return CmdStatus::OK;

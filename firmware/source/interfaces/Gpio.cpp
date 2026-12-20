@@ -3,6 +3,7 @@
 #include <string.h>
 #include <algorithm>
 #include "hardware/gpio.h"
+#include "../ModeActivity.h"
 
 // à mettre en variables memebres ?
 static const uint8_t MAX_BUFFERED_EVENT = 60;
@@ -123,6 +124,7 @@ CmdStatus Gpio::task(uint8_t response[64]) {
 CmdStatus Gpio::initPin(uint8_t const *cmd) {
     const uint gp = cmd[1];
     const uint dir = cmd[2] == 0 ? GPIO_IN : GPIO_OUT;
+    ModeActivity::releasePin(gp);
     gpio_init(gp);
     gpio_set_dir(gp, dir);
 
