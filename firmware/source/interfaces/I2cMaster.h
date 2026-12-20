@@ -21,11 +21,15 @@ protected:
     CmdStatus writeFromUart(const uint8_t *cmd);
     CmdStatus read(const uint8_t *cmd, uint8_t *ret);
     uint8_t getInstIndex();
+    uint charTimeoutUs() const;
+    bool checkResult(int result, uint expected);
+    void recoverBus();
 
     i2c_inst_t *_i2cInst;
     uint _sdaGP;
     uint _sclGP;
     uint8_t _currentStreamAddress;
+    uint _baudrate;
 };
 
 
