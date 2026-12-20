@@ -1,7 +1,7 @@
 # u2if project
 
 u2if(USB to interfaces) is an attempt to implement some of the MicroPython "machine" module functionalities on a computer.
-The goal is to be able to communicate with breakout boards (sensors, lcd...) simply from a python program on x86 machine. It uses a Raspberry PICO (or other RP2040 based board) to make the interface between the computer (USB) and peripherals/protocols.
+The goal is to be able to communicate with breakout boards (sensors, lcd...) simply from a python program on x86 machine. It uses a Raspberry PICO, PICO 2 (or other RP2040 based board) to make the interface between the computer (USB) and peripherals/protocols.
 
 <p align="center"><img src="images/principle.png"/></p>
 
@@ -106,6 +106,17 @@ Implemented interfaces:
  - SPI0 & SPI1
  - WS2812B
  - I2S
+
+</details>
+
+### PICO 2
+<details>
+
+The Raspberry Pi Pico 2 (RP2350) uses the same pinout and interfaces as the PICO. Build it with `-DBOARD=PICO2`.
+
+It enumerates with the PICO's USB VID/PID (0xCAFE:0x4005), so Blinka and the u2if python module treat it as a PICO (Blinka reports `PICO_U2IF`). Only the USB product name differs: "Pico 2 U2IF".
+
+Early RP2350 chips (stepping A2) have erratum E9: once a pin has been high, the internal pull-down can't pull it back low, so it keeps reading 1. Use an external pull-down (8.2 kΩ or less) on inputs that need one.
 
 </details>
 

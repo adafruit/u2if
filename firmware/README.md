@@ -15,7 +15,7 @@ implemantation (libusb or hidraw). See https://github.com/libusb/hidapi/blob/mas
 
 ### libusb
 ```bash
-# PICO
+# PICO and PICO 2
 SUBSYSTEM=="usb", ATTR{idVendor}=="cafe", ATTR{idProduct}=="4005", MODE="0666"
 # Adafruit Feather
 SUBSYSTEM=="usb", ATTR{idVendor}=="239a", ATTR{idProduct}=="00f1", MODE="0666"
@@ -29,7 +29,7 @@ SUBSYSTEM=="usb", ATTR{idVendor}=="239a", ATTR{idProduct}=="00f7", MODE="0666"
 
 ### hidraw
 ```bash
-# PICO
+# PICO and PICO 2
 KERNEL=="hidraw*", ATTRS{idVendor}=="cafe", ATTRS{idProduct}=="4005", TAG+="uaccess", GROUP="plugdev", MODE="0660"
 # Adafruit Feather
 KERNEL=="hidraw*", ATTRS{idVendor}=="239a", ATTRS{idProduct}=="00f1", TAG+="uaccess", GROUP="plugdev", MODE="0660"
@@ -71,6 +71,7 @@ The firmware to upload to Pico is u2if/firmware/source/build/u2if.uf2
 
 Compatible board can be:
  - PICO
+ - PICO2 (Raspberry Pi Pico 2, RP2350)
  - FEATHER
  - FEATHER_CAN
  - FEATHER_EPD
@@ -82,11 +83,13 @@ Compatible board can be:
 
 Default compilation is for PICO board. But target board can be selected during cmake call: cmake -DBOARD=qtpy ..
 
+PICO2 builds for the RP2350; every other board is an RP2040. Use a fresh build directory when switching between PICO2 and another board: the Pico SDK keeps the chip it cached the first time.
+
  Some interfaces can also be enabled(1)/disabled(0) during cmake:
   - ADC:   -DADC_ENABLED=0 (default 1)
   - PWM:   -DPWM_ENABLED=0 (default 1)
-  - I2S:   -DI2S_ALLOW=1   (default 0, work only for PICO board)
-  - HUB75: -DHUB75_ALLOW=1   (default 0, work only for PICO board)
+  - I2S:   -DI2S_ALLOW=1   (default 0, work only for PICO and PICO2 boards)
+  - HUB75: -DHUB75_ALLOW=1   (default 0, work only for PICO and PICO2 boards)
   - WS2812: -DWS2812_ENABLED=0 (default 1)
 
 Note: for WS2812 interface, the maximum number of leds managed is 1000 but this can be modified by the parameter WS2812_SIZE. If we increase this number, the I2S interface must be deactivated because it uses a lot of ram.
