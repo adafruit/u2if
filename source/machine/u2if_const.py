@@ -25,6 +25,7 @@ class u2if:
     GP20 = 20
     GP21 = 21
     GP22 = 22
+    GP25 = 25  # the Pico's onboard LED
     GP26 = 26
     GP27 = 27
     GP28 = 28
