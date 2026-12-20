@@ -83,7 +83,9 @@ Compatible board can be:
 
 Default compilation is for PICO board. But target board can be selected during cmake call: cmake -DBOARD=qtpy ..
 
-PICO2 builds for the RP2350; every other board is an RP2040. Use a fresh build directory when switching between PICO2 and another board: the Pico SDK keeps the chip it cached the first time.
+PICO2 builds for the RP2350; every other board is an RP2040. Use a fresh build directory when switching between an RP2040 board and an RP2350 board: the Pico SDK keeps the chip it cached the first time, and CMake stops with an error if the chip doesn't match the board.
+
+To add an RP2350 board, list it in `U2IF_RP2350_BOARDS` in `source/CMakeLists.txt` with its Pico SDK board name (for example `PICO2=pico2`). Then give it a number in `board_config.h.in`, a pin block there, USB IDs in `usb_descriptors.c`, and add it to the RP2350 loop in `.github/workflows/build_uf2.yml`. This covers RP2350A boards, with GP0-29 like the RP2040. u2if makes no attempt yet to support the extra pins of RP2350B boards (48 GPIOs, GP30-47): `Gpio.cpp` handles only GP0-29, and `Adc.cpp` accepts only GP26-28, while the RP2350B's ADC pins are GP40-47.
 
  Some interfaces can also be enabled(1)/disabled(0) during cmake:
   - ADC:   -DADC_ENABLED=0 (default 1)

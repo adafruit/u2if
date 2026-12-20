@@ -22,15 +22,6 @@
 
 #define BOARD ${BOARD}
 
-// PICO2 is the only RP2350 board; every other BOARD is RP2040.
-// The SDK passes PICO_RP2350=1 on the command line for RP2350 builds.
-#if (BOARD == PICO2) && !(defined(PICO_RP2350) && PICO_RP2350)
-  #error "BOARD=PICO2 must be built with PICO_BOARD=pico2 (RP2350)"
-#endif
-#if (BOARD != PICO2) && defined(PICO_RP2350) && PICO_RP2350
-  #error "This BOARD is an RP2040 board; do not override PICO_BOARD to an RP2350 board"
-#endif
-
 #define GPIO_ENABLED        1
 #define ADC_ENABLED         ${ADC_ENABLED}
 #define PWM_ENABLED         ${PWM_ENABLED}
