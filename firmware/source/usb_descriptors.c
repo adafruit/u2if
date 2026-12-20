@@ -79,6 +79,14 @@
   #define USB_PRD "KB2040 Kee Boar U2IF"
   #define USB_VID 0x239A
   #define USB_PID 0x0105
+#elif BOARD == PICO2
+  // Same VID/PID as the Pico, so Blinka and the host library treat it as one.
+  // Only the product string differs, to tell the boards apart.
+  #define USB_MFG "Pico"
+  #define USB_PRD "Pico 2 U2IF"
+  #define USB_VID 0xCAFE
+  #define USB_PID           (0x4000 | _PID_MAP(CDC, 0) | _PID_MAP(MSC, 1) | _PID_MAP(HID, 2) | \
+                            _PID_MAP(MIDI, 3) | _PID_MAP(VENDOR, 4) )
 #elif BOARD == PICO
   #define USB_MFG "Pico"
   #define USB_PRD "U2IF"

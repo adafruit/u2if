@@ -3,6 +3,17 @@ cmake_minimum_required(VERSION 3.12)
 # Set PICO_SDK_PATH to parent directory
 get_filename_component(PICO_SDK_PATH "${CMAKE_CURRENT_LIST_DIR}/../pico-sdk" ABSOLUTE)
 
+# BOARD must be known before the SDK is imported: it selects PICO_BOARD,
+# which selects the chip (RP2040 or RP2350). Use a fresh build directory
+# when switching between an RP2040 board and PICO2: the SDK keeps the
+# platform it cached the first time.
+set(BOARD "PICO" CACHE STRING "BaseName chosen by the user at CMake configure time")
+set_property(CACHE BOARD PROPERTY STRINGS PICO PICO2 FEATHER FEATHER_CAN FEATHER_EPD FEATHER_RFM ITSYBITSY QTPY QT2040_TRINKEY KB2040)
+
+if (BOARD STREQUAL "PICO2")
+        set(PICO_BOARD pico2)
+endif()
+
 # initialize the SDK based on PICO_SDK_PATH
 # note: this must happen before project()
 include(pico_sdk_import.cmake)
@@ -12,10 +23,7 @@ project(u2if VERSION "0.6.0")
 # initialize the Pico SDK
 pico_sdk_init()
 
-
-set(BOARD "PICO" CACHE STRING "BaseName chosen by the user at CMake configure time")
-set_property(CACHE BOARD PROPERTY STRINGS PICO FEATHER FEATHER_CAN FEATHER_EPD FEATHER_RFM ITSYBITSY QTPY QT2040_TRINKEY KB2040)
-message(STATUS "Selected board:'${BOARD}'")
+message(STATUS "Selected board:'${BOARD}' (PICO_BOARD='${PICO_BOARD}', PICO_PLATFORM='${PICO_PLATFORM}')")
 
 # might help for feather?
 #add_compile_definitions(PICO_DEFAULT_BOOT_STAGE2_FILE=${CMAKE_CURRENT_SOURCE_DIR}/../pico-sdk/src/rp2_common/boot_stage2/boot2_generic_03h.S)
