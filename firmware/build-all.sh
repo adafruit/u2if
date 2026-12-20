@@ -8,7 +8,7 @@ fi
 
 VERSION=$(cat $PWD/source/CMakeLists.txt | grep 'project(u2if VERSION' | awk -F'[=\"]' '{print $2}')
 RELEASE_DIR=$PWD"/release"
-CORES_NB=$(nproc --all)
+CORES_NB=$(nproc --all 2>/dev/null || sysctl -n hw.ncpu)  # sysctl on macOS
 
 function build {
     echo "Build for board $2 (I2S_ALLOW=$3, HUB75_ALLOW=$6, WS2812=$4 with $5 max leds)"
@@ -26,6 +26,8 @@ function build {
 mkdir -p $RELEASE_DIR
 build pico_i2s PICO 1 1 1000 0
 build pico_hub75 PICO 0 1 1000 1
+build pico2_i2s PICO2 1 1 1000 0
+build pico2_hub75 PICO2 0 1 1000 1
 build feather FEATHER 0 1 1000 0
 build feather_can FEATHER_CAN 0 1 1000 0
 build feather_epd FEATHER_EPD 0 1 1000 0
