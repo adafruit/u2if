@@ -90,6 +90,8 @@ CmdStatus SPIMaster::deInit() {
 
 
 
+// No timeout needed here, unlike I2C: the Pico drives SCK and the device
+// can't stall it, so a transfer always takes nbytes * 8 / baudrate.
 CmdStatus SPIMaster::write(const uint8_t *cmd){
     const uint nbytes = cmd[1];
     int nbWritten = spi_write_blocking (_spiInst, cmd + 2, nbytes);
